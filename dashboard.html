@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventia - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(10, 15, 41, 0.95);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: #fff;
+        }
+
+        .logo span {
+            color: #9b59b6;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+            padding: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #9b59b6;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #9b59b6;
+            transform: translateY(-2px);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .main-content {
+            margin-top: 80px;
+            padding: 2rem 5%;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .create-event-btn {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+        }
+
+        .create-event-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .event-type {
+            color: #9b59b6;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .event-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .event-details {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .event-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .section-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            background: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 1.5rem;
+            top: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .event-details-content {
+            margin-top: 2rem;
+        }
+
+        .detail-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-group label {
+            display: block;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-group label i {
+            margin-right: 0.5rem;
+            color: #9b59b6;
+        }
+
+        .detail-group p {
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        #eventDetailsDescription {
+            white-space: pre-wrap;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+        }
+
+        .invitees-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .invitee-form {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .remove-invitee {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .add-invitee-btn {
+            background: #fff;
+            color: #9b59b6;
+            border: 2px solid #9b59b6;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .add-invitee-btn:hover {
+            background: #9b59b6;
+            color: #fff;
+        }
+
+        .submit-invites-btn {
+            background: #9b59b6;
+            color: #fff;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .submit-invites-btn:hover {
+            background: #8e44ad;
+            transform: translateY(-2px);
+        }
+
+        .event-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .delete-event-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .delete-event-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .event-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .venues-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .venue-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .venue-card:hover {
+            transform: translateY(-5px);
+            border-color: #9b59b6;
+        }
+
+        .venue-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .venue-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .venue-details {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .venue-price {
+            color: #9b59b6;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        .select-venue-btn {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .select-venue-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .section-subtitle {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.3rem;
+            margin: 2rem 0 1rem;
+            color: #333;
+            border-bottom: 2px solid #9b59b6;
+            padding-bottom: 0.5rem;
+        }
+
+        .venue-details-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #eee;
+        }
+
+        .venue-preview {
+            background: #f8f9fa;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .venue-details-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .venue-info {
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">EVEN<span>TIA</span></div>
+        <div class="nav-links">
+            <a href="#" id="myEventsTab">My Events</a>
+            <a href="#" id="invitedEventsTab">Invited Events</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="dashboard-header">
+            <h1 class="section-title">My Events</h1>
+            <button class="create-event-btn" id="createEventBtn">
+                <i class="fas fa-plus"></i> Create Event
+            </button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="upcoming">Upcoming</button>
+            <button class="tab" data-tab="past">Past Events</button>
+        </div>
+
+        <div class="events-grid" id="eventsGrid">
+            <!-- Events will be dynamically added here -->
+        </div>
+    </main>
+
+    <!-- Create Event Modal -->
+    <div class="modal" id="createEventModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModal">&times;</button>
+            <h2 class="section-title">Create New Event</h2>
+            <form id="createEventForm">
+                <div class="form-group">
+                    <label for="eventTitle">Event Title</label>
+                    <input type="text" id="eventTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventType">Event Type</label>
+                    <select id="eventType" required>
+                        <option value="">Select Event Type</option>
+                        <option value="corporate">Corporate Event</option>
+                        <option value="wedding">Wedding</option>
+                        <option value="birthday">Birthday Party</option>
+                        <option value="conference">Conference</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="eventDate">Date</label>
+                    <input type="datetime-local" id="eventDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventLocation">Location</label>
+                    <input type="text" id="eventLocation" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventCapacity">Capacity</label>
+                    <input type="number" id="eventCapacity" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventBudget">Budget (₹)</label>
+                    <input type="number" id="eventBudget" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventDescription">Description</label>
+                    <textarea id="eventDescription" required></textarea>
+                </div>
+                <button type="submit" class="create-event-btn">Create Event</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Event Details Modal -->
+    <div class="modal" id="viewEventModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeViewModal">&times;</button>
+            <h2 class="section-title" id="eventDetailsTitle"></h2>
+            <div class="event-details-content">
+                <div class="detail-group">
+                    <label><i class="fas fa-tag"></i> Event Type</label>
+                    <p id="eventDetailsType"></p>
+                </div>
+                <div class="detail-group">
+                    <label><i class="far fa-calendar"></i> Date & Time</label>
+                    <p id="eventDetailsDate"></p>
+                </div>
+                <div class="detail-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <p id="eventDetailsLocation"></p>
+                </div>
+                <div class="detail-group">
+                    <label><i class="fas fa-users"></i> Capacity</label>
+                    <p id="eventDetailsCapacity"></p>
+                </div>
+                <div class="detail-group">
+                    <label><i class="fas fa-rupee-sign"></i> Budget</label>
+                    <p id="eventDetailsBudget"></p>
+                </div>
+                <div class="detail-group">
+                    <label><i class="fas fa-align-left"></i> Description</label>
+                    <p id="eventDetailsDescription"></p>
+                </div>
+                <!-- Add Venue Details Section -->
+                <div class="venue-details-section" id="venueDetailsSection">
+                    <h3 class="section-subtitle">Venue Details</h3>
+                    <div class="venue-preview">
+                        <img id="venueDetailsImage" class="venue-details-image" alt="Venue Image">
+                        <div class="venue-info">
+                            <div class="detail-group">
+                                <label><i class="fas fa-building"></i> Venue Name</label>
+                                <p id="venueDetailsName"></p>
+                            </div>
+                            <div class="detail-group">
+                                <label><i class="fas fa-list"></i> Features</label>
+                                <p id="venueDetailsFeatures"></p>
+                            </div>
+                            <div class="detail-group">
+                                <label><i class="fas fa-rupee-sign"></i> Price Range</label>
+                                <p id="venueDetailsPrice"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invite People Modal -->
+    <div class="modal" id="invitePeopleModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeInviteModal">&times;</button>
+            <h2 class="section-title">Invite People</h2>
+            <div class="invitees-list" id="inviteesList">
+                <!-- Invitee forms will be added here -->
+            </div>
+            <button class="add-invitee-btn" id="addInviteeBtn">
+                <i class="fas fa-plus"></i> Add Another Person
+            </button>
+            <button class="submit-invites-btn" id="submitInvitesBtn">
+                Send Invites
+            </button>
+        </div>
+    </div>
+
+    <!-- Venue Suggestions Modal -->
+    <div class="modal" id="venueSuggestionsModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeVenueModal">&times;</button>
+            <h2 class="section-title">Suggested Venues</h2>
+            <div class="venues-grid" id="venuesGrid">
+                <!-- Venues will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        if (!localStorage.getItem('token')) {
+            window.location.href = 'login.html';
+        }
+
+        // DOM Elements
+        const createEventBtn = document.getElementById('createEventBtn');
+        const createEventModal = document.getElementById('createEventModal');
+        const closeModal = document.getElementById('closeModal');
+        const createEventForm = document.getElementById('createEventForm');
+        const eventsGrid = document.getElementById('eventsGrid');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const tabs = document.querySelectorAll('.tab');
+        const myEventsTab = document.getElementById('myEventsTab');
+        const invitedEventsTab = document.getElementById('invitedEventsTab');
+        const sectionTitle = document.querySelector('.section-title');
+
+        // Event Listeners
+        myEventsTab.addEventListener('click', (e) => {
+            e.preventDefault();
+            document.querySelector('.dashboard-header').style.display = 'flex';
+            sectionTitle.textContent = 'My Events';
+            loadEvents('upcoming');
+        });
+
+        invitedEventsTab.addEventListener('click', async (e) => {
+            e.preventDefault();
+            document.querySelector('.dashboard-header').style.display = 'none';
+            sectionTitle.textContent = 'Invited Events';
+            try {
+                const response = await fetch('http://localhost:5000/api/events/invited', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    const events = await response.json();
+                    displayEvents(events);
+                }
+            } catch (error) {
+                console.error('Error loading invited events:', error);
+            }
+        });
+
+        createEventBtn.addEventListener('click', () => {
+            createEventModal.style.display = 'flex';
+        });
+
+        closeModal.addEventListener('click', () => {
+            createEventModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === createEventModal) {
+                createEventModal.style.display = 'none';
+            }
+        });
+
+        createEventForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const eventData = {
+                title: document.getElementById('eventTitle').value,
+                type: document.getElementById('eventType').value,
+                date: document.getElementById('eventDate').value,
+                location: document.getElementById('eventLocation').value,
+                capacity: document.getElementById('eventCapacity').value,
+                budget: document.getElementById('eventBudget').value,
+                description: document.getElementById('eventDescription').value,
+                createdBy: JSON.parse(localStorage.getItem('user')).id
+            };
+
+            try {
+                const response = await fetch('http://localhost:5000/api/events', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(eventData)
+                });
+
+                if (response.ok) {
+                    const createdEvent = await response.json();
+                    createEventModal.style.display = 'none';
+                    createEventForm.reset();
+                    currentEventId = createdEvent._id;
+                    showVenueSuggestions(eventData.type, parseInt(eventData.capacity));
+                    loadEvents();
+                } else {
+                    const data = await response.json();
+                    alert(data.message || 'Failed to create event');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to create event');
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        });
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                loadEvents(tab.dataset.tab);
+            });
+        });
+
+        // Load events function
+        async function loadEvents(filter = 'upcoming') {
+            try {
+                const response = await fetch(`http://localhost:5000/api/events?filter=${filter}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    const events = await response.json();
+                    displayEvents(events);
+                }
+            } catch (error) {
+                console.error('Error loading events:', error);
+            }
+        }
+
+        // Display events function
+        function displayEvents(events) {
+            const currentTab = document.querySelector('.tab.active').dataset.tab;
+            const isUpcoming = currentTab === 'upcoming';
+
+            eventsGrid.innerHTML = events.map(event => `
+                <div class="event-card">
+                    <div class="event-type">${event.type}</div>
+                    <h3 class="event-title">${event.title}</h3>
+                    <div class="event-details">
+                        <p><i class="far fa-calendar"></i> ${new Date(event.date).toLocaleDateString()}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> ${event.location}</p>
+                        <p><i class="fas fa-users"></i> ${event.capacity} people</p>
+                        <p><i class="fas fa-rupee-sign"></i> ${event.budget}</p>
+                    </div>
+                    <div class="event-footer">
+                        <button class="create-event-btn" onclick="viewEventDetails('${event._id}')">
+                            View Details
+                        </button>
+                        ${isUpcoming ? `
+                            <button class="add-invitee-btn" onclick="openInviteModal('${event._id}', ${event.capacity})">
+                                <i class="fas fa-user-plus"></i> Invite People
+                            </button>
+                        ` : ''}
+                        <button class="delete-event-btn" onclick="deleteEvent('${event._id}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load events on page load
+        loadEvents();
+
+        // View Event Details
+        async function viewEventDetails(eventId) {
+            try {
+                const response = await fetch(`http://localhost:5000/api/events/${eventId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    const event = await response.json();
+                    
+                    // Populate modal with event details
+                    document.getElementById('eventDetailsTitle').textContent = event.title;
+                    document.getElementById('eventDetailsType').textContent = event.type.charAt(0).toUpperCase() + event.type.slice(1);
+                    document.getElementById('eventDetailsDate').textContent = new Date(event.date).toLocaleString();
+                    document.getElementById('eventDetailsLocation').textContent = event.location;
+                    document.getElementById('eventDetailsCapacity').textContent = `${event.capacity} people`;
+                    document.getElementById('eventDetailsBudget').textContent = `₹${event.budget}`;
+                    document.getElementById('eventDetailsDescription').textContent = event.description;
+
+                    // Check if venue details exist and display them
+                    const venueDetailsSection = document.getElementById('venueDetailsSection');
+                    if (event.venueDetails) {
+                        document.getElementById('venueDetailsImage').src = event.venueDetails.image;
+                        document.getElementById('venueDetailsName').textContent = event.venueDetails.name;
+                        document.getElementById('venueDetailsFeatures').textContent = event.venueDetails.features;
+                        document.getElementById('venueDetailsPrice').textContent = event.venueDetails.price;
+                        venueDetailsSection.style.display = 'block';
+                    } else {
+                        venueDetailsSection.style.display = 'none';
+                    }
+
+                    // Show modal
+                    document.getElementById('viewEventModal').style.display = 'flex';
+                }
+            } catch (error) {
+                console.error('Error loading event details:', error);
+            }
+        }
+
+        // Close view details modal
+        document.getElementById('closeViewModal').addEventListener('click', () => {
+            document.getElementById('viewEventModal').style.display = 'none';
+        });
+
+        // Close view details modal when clicking outside
+        document.getElementById('viewEventModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('viewEventModal')) {
+                document.getElementById('viewEventModal').style.display = 'none';
+            }
+        });
+
+        let currentEventId = null;
+        let maxCapacity = 0;
+
+        // Open invite modal
+        function openInviteModal(eventId, capacity) {
+            currentEventId = eventId;
+            maxCapacity = capacity;
+            document.getElementById('inviteesList').innerHTML = '';
+            addInviteeForm();
+            document.getElementById('invitePeopleModal').style.display = 'flex';
+        }
+
+        // Add invitee form
+        function addInviteeForm() {
+            const inviteesList = document.getElementById('inviteesList');
+            const formCount = inviteesList.children.length;
+            
+            if (formCount >= maxCapacity) {
+                alert(`Cannot add more invitees. Maximum capacity is ${maxCapacity} people.`);
+                return;
+            }
+
+            const inviteeForm = document.createElement('div');
+            inviteeForm.className = 'invitee-form';
+            inviteeForm.innerHTML = `
+                <button type="button" class="remove-invitee" onclick="removeInviteeForm(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" class="invitee-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" class="invitee-phone" pattern="[0-9]{10}" required>
+                </div>
+            `;
+            inviteesList.appendChild(inviteeForm);
+        }
+
+        // Remove invitee form
+        function removeInviteeForm(button) {
+            button.closest('.invitee-form').remove();
+        }
+
+        // Event listeners for invite modal
+        document.getElementById('addInviteeBtn').addEventListener('click', addInviteeForm);
+
+        document.getElementById('closeInviteModal').addEventListener('click', () => {
+            document.getElementById('invitePeopleModal').style.display = 'none';
+        });
+
+        document.getElementById('invitePeopleModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('invitePeopleModal')) {
+                document.getElementById('invitePeopleModal').style.display = 'none';
+            }
+        });
+
+        document.getElementById('submitInvitesBtn').addEventListener('click', async () => {
+            const invitees = [];
+            const forms = document.querySelectorAll('.invitee-form');
+            
+            forms.forEach(form => {
+                const name = form.querySelector('.invitee-name').value.trim();
+                const phone = form.querySelector('.invitee-phone').value.trim();
+                
+                if (name && phone) {
+                    invitees.push({ name, phone });
+                }
+            });
+
+            if (invitees.length === 0) {
+                alert('Please add at least one invitee.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/events/${currentEventId}/invite`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ invitees })
+                });
+
+                if (response.ok) {
+                    alert('Invitees added successfully!');
+                    document.getElementById('invitePeopleModal').style.display = 'none';
+                } else {
+                    const data = await response.json();
+                    alert(data.message || 'Failed to add invitees');
+                }
+            } catch (error) {
+                console.error('Error adding invitees:', error);
+                alert('Failed to add invitees');
+            }
+        });
+
+        async function deleteEvent(eventId) {
+            if (!confirm('Are you sure you want to delete this event? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/events/${eventId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Event deleted successfully!');
+                    loadEvents();
+                } else {
+                    const data = await response.json();
+                    alert(data.message || 'Failed to delete event');
+                }
+            } catch (error) {
+                console.error('Error deleting event:', error);
+                alert('Failed to delete event');
+            }
+        }
+
+        const venues = {
+            'wedding': [
+                {
+                    name: 'Royal Palace Hall',
+                    image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3',
+                    capacity: 500,
+                    price: '₹200,000 - ₹300,000',
+                    features: 'Grand ballroom, Garden area, Valet parking',
+                    location: 'Central City'
+                },
+                {
+                    name: 'Garden Paradise',
+                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    capacity: 300,
+                    price: '₹150,000 - ₹250,000',
+                    features: 'Outdoor venue, Rain backup, Decoration included',
+                    location: 'Suburb Area'
+                },
+                {
+                    name: 'Luxury Banquet',
+                    image: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed',
+                    capacity: 400,
+                    price: '₹180,000 - ₹280,000',
+                    features: 'Modern amenities, Catering, Sound system',
+                    location: 'Downtown'
+                }
+            ],
+            'corporate': [
+                {
+                    name: 'Business Convention Center',
+                    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c',
+                    capacity: 1000,
+                    price: '₹300,000 - ₹500,000',
+                    features: 'Conference rooms, AV equipment, Business center',
+                    location: 'Business District'
+                },
+                {
+                    name: 'Tech Hub',
+                    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205',
+                    capacity: 200,
+                    price: '₹100,000 - ₹150,000',
+                    features: 'Modern facilities, High-speed internet, Breakout rooms',
+                    location: 'Tech Park'
+                },
+                {
+                    name: 'Executive Meetup',
+                    image: 'https://images.unsplash.com/photo-1431540015161-0bf868a2d407',
+                    capacity: 150,
+                    price: '₹80,000 - ₹120,000',
+                    features: 'Board rooms, Presentation equipment, Catering',
+                    location: 'City Center'
+                }
+            ],
+            'birthday': [
+                {
+                    name: 'Party Paradise',
+                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    capacity: 100,
+                    price: '₹50,000 - ₹80,000',
+                    features: 'Party hall, DJ setup, Decoration',
+                    location: 'Downtown'
+                },
+                {
+                    name: 'Fun Zone',
+                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    capacity: 150,
+                    price: '₹70,000 - ₹100,000',
+                    features: 'Games area, Pool, Party supplies',
+                    location: 'Suburb'
+                },
+                {
+                    name: 'Celebration Hub',
+                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    capacity: 200,
+                    price: '₹90,000 - ₹130,000',
+                    features: 'Indoor & outdoor space, Catering, Entertainment',
+                    location: 'City Center'
+                }
+            ],
+            'conference': [
+                {
+                    name: 'Grand Conference Center',
+                    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205',
+                    capacity: 800,
+                    price: '₹250,000 - ₹400,000',
+                    features: 'Multiple halls, Latest AV equipment, Business facilities',
+                    location: 'Business District'
+                },
+                {
+                    name: 'Summit Hall',
+                    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205',
+                    capacity: 500,
+                    price: '₹180,000 - ₹300,000',
+                    features: 'Conference facilities, Translation services, Networking area',
+                    location: 'City Center'
+                },
+                {
+                    name: 'Tech Conference Hub',
+                    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205',
+                    capacity: 300,
+                    price: '₹150,000 - ₹250,000',
+                    features: 'Modern amenities, High-tech equipment, Breakout rooms',
+                    location: 'Tech Park'
+                }
+            ],
+            'other': [
+                {
+                    name: 'Multipurpose Hall',
+                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    capacity: 400,
+                    price: '₹150,000 - ₹250,000',
+                    features: 'Flexible space, Basic amenities, Customizable setup',
+                    location: 'Central Location'
+                },
+                {
+                    name: 'Event Space',
+                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    capacity: 300,
+                    price: '₹120,000 - ₹200,000',
+                    features: 'Adaptable venue, Support services, Parking',
+                    location: 'City Area'
+                },
+                {
+                    name: 'Community Center',
+                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    capacity: 200,
+                    price: '₹80,000 - ₹150,000',
+                    features: 'Basic facilities, Open space, Support staff',
+                    location: 'Suburb'
+                }
+            ]
+        };
+
+        function showVenueSuggestions(eventType, capacity) {
+            const venuesGrid = document.getElementById('venuesGrid');
+            const suggestedVenues = venues[eventType].filter(venue => venue.capacity >= capacity);
+            
+            venuesGrid.innerHTML = suggestedVenues.map(venue => `
+                <div class="venue-card">
+                    <img src="${venue.image}" alt="${venue.name}" class="venue-image">
+                    <h3 class="venue-name">${venue.name}</h3>
+                    <div class="venue-details">
+                        <p><i class="fas fa-users"></i> Capacity: ${venue.capacity} people</p>
+                        <p><i class="fas fa-map-marker-alt"></i> ${venue.location}</p>
+                        <p><i class="fas fa-list"></i> ${venue.features}</p>
+                        <p class="venue-price"><i class="fas fa-rupee-sign"></i> ${venue.price}</p>
+                    </div>
+                    <button class="select-venue-btn" onclick="selectVenue('${venue.name}', '${venue.location}')">
+                        Select Venue
+                    </button>
+                </div>
+            `).join('');
+
+            document.getElementById('venueSuggestionsModal').style.display = 'flex';
+        }
+
+        function selectVenue(venueName, location) {
+            const selectedVenue = Object.values(venues)
+                .flat()
+                .find(venue => venue.name === venueName);
+
+            if (confirm(`Would you like to select ${venueName} as your venue?`)) {
+                const updatedEventData = {
+                    location: `${venueName}, ${location}`,
+                    venueDetails: {
+                        name: selectedVenue.name,
+                        image: selectedVenue.image,
+                        capacity: selectedVenue.capacity,
+                        price: selectedVenue.price,
+                        features: selectedVenue.features,
+                        location: selectedVenue.location
+                    }
+                };
+
+                // Update the event with venue details
+                fetch(`http://localhost:5000/api/events/${currentEventId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(updatedEventData)
+                })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('venueSuggestionsModal').style.display = 'none';
+                        loadEvents(); // Reload events to show updated venue
+                    } else {
+                        alert('Failed to update venue details');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to update venue details');
+                });
+            }
+        }
+
+        // Add venue modal close button event listener
+        document.getElementById('closeVenueModal').addEventListener('click', () => {
+            document.getElementById('venueSuggestionsModal').style.display = 'none';
+        });
+    </script>
+</body>
+</html> 
