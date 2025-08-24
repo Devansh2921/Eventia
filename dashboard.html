@@ -454,6 +454,91 @@
         .venue-info {
             padding: 1.5rem;
         }
+
+        /* Invitees List Styles */
+        .invitee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .invitee-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .invitee-name {
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rsvp-status {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .rsvp-yes {
+            background: #28a745;
+            color: white;
+        }
+
+        .rsvp-no {
+            background: #dc3545;
+            color: white;
+        }
+
+        .rsvp-pending {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .invitee-phone {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .remove-invitee-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .remove-invitee-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .no-invitees {
+            text-align: center;
+            color: #666;
+            padding: 2rem;
+        }
+
+        .view-invitees-btn {
+            background: #fff;
+            color: #9b59b6;
+            border: 2px solid #9b59b6;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .view-invitees-btn:hover {
+            background: #9b59b6;
+            color: #fff;
+        }
     </style>
 </head>
 <body>
@@ -590,7 +675,7 @@
         <div class="modal-content">
             <button class="close-btn" id="closeInviteModal">&times;</button>
             <h2 class="section-title">Invite People</h2>
-            <div class="invitees-list" id="inviteesList">
+            <div class="invitees-list" id="inviteFormsList">
                 <!-- Invitee forms will be added here -->
             </div>
             <button class="add-invitee-btn" id="addInviteeBtn">
@@ -609,6 +694,17 @@
             <h2 class="section-title">Suggested Venues</h2>
             <div class="venues-grid" id="venuesGrid">
                 <!-- Venues will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- View Invitees Modal -->
+    <div class="modal" id="viewInviteesModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeInviteesModal">&times;</button>
+            <h2 class="section-title">Invited People</h2>
+            <div class="invitees-list" id="invitedPeopleList">
+                <!-- Invitees will be dynamically added here -->
             </div>
         </div>
     </div>
@@ -702,7 +798,12 @@
                     createEventModal.style.display = 'none';
                     createEventForm.reset();
                     currentEventId = createdEvent._id;
-                    showVenueSuggestions(eventData.type, parseInt(eventData.capacity));
+                    
+                    // Show venue suggestions after a short delay to ensure the modal is closed
+                    setTimeout(() => {
+                        showVenueSuggestions(eventData.type, parseInt(eventData.capacity));
+                    }, 100);
+                    
                     loadEvents();
                 } else {
                     const data = await response.json();
@@ -731,7 +832,14 @@
         // Load events function
         async function loadEvents(filter = 'upcoming') {
             try {
-                const response = await fetch(`http://localhost:5000/api/events?filter=${filter}`, {
+                const currentTab = document.querySelector('.tab.active').dataset.tab;
+                const isInvitedTab = sectionTitle.textContent === 'Invited Events';
+                
+                let url = isInvitedTab ? 
+                    `http://localhost:5000/api/events/invited?filter=${filter}` :
+                    `http://localhost:5000/api/events?filter=${filter}`;
+
+                const response = await fetch(url, {
                     headers: {
                         'Authorization': `Bearer ${localStorage.getItem('token')}`
                     }
@@ -768,6 +876,9 @@
                         ${isUpcoming ? `
                             <button class="add-invitee-btn" onclick="openInviteModal('${event._id}', ${event.capacity})">
                                 <i class="fas fa-user-plus"></i> Invite People
+                            </button>
+                            <button class="view-invitees-btn" onclick="viewInvitees('${event._id}')">
+                                <i class="fas fa-users"></i> View Invitees
                             </button>
                         ` : ''}
                         <button class="delete-event-btn" onclick="deleteEvent('${event._id}')">
@@ -841,14 +952,14 @@
         function openInviteModal(eventId, capacity) {
             currentEventId = eventId;
             maxCapacity = capacity;
-            document.getElementById('inviteesList').innerHTML = '';
+            document.getElementById('inviteFormsList').innerHTML = '';
             addInviteeForm();
             document.getElementById('invitePeopleModal').style.display = 'flex';
         }
 
         // Add invitee form
         function addInviteeForm() {
-            const inviteesList = document.getElementById('inviteesList');
+            const inviteesList = document.getElementById('inviteFormsList');
             const formCount = inviteesList.children.length;
             
             if (formCount >= maxCapacity) {
@@ -960,6 +1071,32 @@
         }
 
         const venues = {
+            'corporate': [
+                {
+                    name: 'Executive Conference Center',
+                    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c',
+                    capacity: 200,
+                    price: '₹150,000 - ₹250,000',
+                    features: 'Boardroom setup, AV equipment, Catering services',
+                    location: 'Business District'
+                },
+                {
+                    name: 'Innovation Hub',
+                    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c',
+                    capacity: 300,
+                    price: '₹200,000 - ₹350,000',
+                    features: 'Modern workspace, Breakout rooms, Tech support',
+                    location: 'Tech Park'
+                },
+                {
+                    name: 'Corporate Events Hall',
+                    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c',
+                    capacity: 400,
+                    price: '₹250,000 - ₹400,000',
+                    features: 'Grand hall, Stage setup, Professional lighting',
+                    location: 'City Center'
+                }
+            ],
             'wedding': [
                 {
                     name: 'Royal Palace Hall',
@@ -986,36 +1123,10 @@
                     location: 'Downtown'
                 }
             ],
-            'corporate': [
-                {
-                    name: 'Business Convention Center',
-                    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c',
-                    capacity: 1000,
-                    price: '₹300,000 - ₹500,000',
-                    features: 'Conference rooms, AV equipment, Business center',
-                    location: 'Business District'
-                },
-                {
-                    name: 'Tech Hub',
-                    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205',
-                    capacity: 200,
-                    price: '₹100,000 - ₹150,000',
-                    features: 'Modern facilities, High-speed internet, Breakout rooms',
-                    location: 'Tech Park'
-                },
-                {
-                    name: 'Executive Meetup',
-                    image: 'https://images.unsplash.com/photo-1431540015161-0bf868a2d407',
-                    capacity: 150,
-                    price: '₹80,000 - ₹120,000',
-                    features: 'Board rooms, Presentation equipment, Catering',
-                    location: 'City Center'
-                }
-            ],
             'birthday': [
                 {
                     name: 'Party Paradise',
-                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622',
                     capacity: 100,
                     price: '₹50,000 - ₹80,000',
                     features: 'Party hall, DJ setup, Decoration',
@@ -1023,7 +1134,7 @@
                 },
                 {
                     name: 'Fun Zone',
-                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622',
                     capacity: 150,
                     price: '₹70,000 - ₹100,000',
                     features: 'Games area, Pool, Party supplies',
@@ -1031,7 +1142,7 @@
                 },
                 {
                     name: 'Celebration Hub',
-                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622',
                     capacity: 200,
                     price: '₹90,000 - ₹130,000',
                     features: 'Indoor & outdoor space, Catering, Entertainment',
@@ -1041,7 +1152,7 @@
             'conference': [
                 {
                     name: 'Grand Conference Center',
-                    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205',
+                    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c',
                     capacity: 800,
                     price: '₹250,000 - ₹400,000',
                     features: 'Multiple halls, Latest AV equipment, Business facilities',
@@ -1049,7 +1160,7 @@
                 },
                 {
                     name: 'Summit Hall',
-                    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205',
+                    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c',
                     capacity: 500,
                     price: '₹180,000 - ₹300,000',
                     features: 'Conference facilities, Translation services, Networking area',
@@ -1057,7 +1168,7 @@
                 },
                 {
                     name: 'Tech Conference Hub',
-                    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205',
+                    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c',
                     capacity: 300,
                     price: '₹150,000 - ₹250,000',
                     features: 'Modern amenities, High-tech equipment, Breakout rooms',
@@ -1067,7 +1178,7 @@
             'other': [
                 {
                     name: 'Multipurpose Hall',
-                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622',
                     capacity: 400,
                     price: '₹150,000 - ₹250,000',
                     features: 'Flexible space, Basic amenities, Customizable setup',
@@ -1075,7 +1186,7 @@
                 },
                 {
                     name: 'Event Space',
-                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622',
                     capacity: 300,
                     price: '₹120,000 - ₹200,000',
                     features: 'Adaptable venue, Support services, Parking',
@@ -1083,7 +1194,7 @@
                 },
                 {
                     name: 'Community Center',
-                    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
+                    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622',
                     capacity: 200,
                     price: '₹80,000 - ₹150,000',
                     features: 'Basic facilities, Open space, Support staff',
@@ -1096,21 +1207,25 @@
             const venuesGrid = document.getElementById('venuesGrid');
             const suggestedVenues = venues[eventType].filter(venue => venue.capacity >= capacity);
             
-            venuesGrid.innerHTML = suggestedVenues.map(venue => `
-                <div class="venue-card">
-                    <img src="${venue.image}" alt="${venue.name}" class="venue-image">
-                    <h3 class="venue-name">${venue.name}</h3>
-                    <div class="venue-details">
-                        <p><i class="fas fa-users"></i> Capacity: ${venue.capacity} people</p>
-                        <p><i class="fas fa-map-marker-alt"></i> ${venue.location}</p>
-                        <p><i class="fas fa-list"></i> ${venue.features}</p>
-                        <p class="venue-price"><i class="fas fa-rupee-sign"></i> ${venue.price}</p>
+            if (suggestedVenues.length === 0) {
+                venuesGrid.innerHTML = '<p class="no-venues">No venues available for this event type and capacity.</p>';
+            } else {
+                venuesGrid.innerHTML = suggestedVenues.map(venue => `
+                    <div class="venue-card">
+                        <img src="${venue.image}" alt="${venue.name}" class="venue-image">
+                        <h3 class="venue-name">${venue.name}</h3>
+                        <div class="venue-details">
+                            <p><i class="fas fa-users"></i> Capacity: ${venue.capacity} people</p>
+                            <p><i class="fas fa-map-marker-alt"></i> ${venue.location}</p>
+                            <p><i class="fas fa-list"></i> ${venue.features}</p>
+                            <p class="venue-price"><i class="fas fa-rupee-sign"></i> ${venue.price}</p>
+                        </div>
+                        <button class="select-venue-btn" onclick="selectVenue('${venue.name}', '${venue.location}')">
+                            Select Venue
+                        </button>
                     </div>
-                    <button class="select-venue-btn" onclick="selectVenue('${venue.name}', '${venue.location}')">
-                        Select Venue
-                    </button>
-                </div>
-            `).join('');
+                `).join('');
+            }
 
             document.getElementById('venueSuggestionsModal').style.display = 'flex';
         }
@@ -1160,6 +1275,84 @@
         // Add venue modal close button event listener
         document.getElementById('closeVenueModal').addEventListener('click', () => {
             document.getElementById('venueSuggestionsModal').style.display = 'none';
+        });
+
+        async function viewInvitees(eventId) {
+            try {
+                const response = await fetch(`http://localhost:5000/api/events/${eventId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    const event = await response.json();
+                    const invitedPeopleList = document.getElementById('invitedPeopleList');
+                    
+                    if (event.invitedUsers && event.invitedUsers.length > 0) {
+                        invitedPeopleList.innerHTML = event.invitedUsers.map(invitee => `
+                            <div class="invitee-item">
+                                <div class="invitee-info">
+                                    <span class="invitee-name">
+                                        ${invitee.name}
+                                        <span class="rsvp-status rsvp-${invitee.rsvp || 'pending'}">
+                                            ${(invitee.rsvp || 'pending').toUpperCase()}
+                                        </span>
+                                    </span>
+                                    <span class="invitee-phone">${invitee.phone}</span>
+                                </div>
+                                <button class="remove-invitee-btn" onclick="removeInvitee('${eventId}', '${invitee.phone}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        `).join('');
+                    } else {
+                        invitedPeopleList.innerHTML = '<p class="no-invitees">No invitees yet.</p>';
+                    }
+
+                    document.getElementById('viewInviteesModal').style.display = 'flex';
+                }
+            } catch (error) {
+                console.error('Error loading invitees:', error);
+                alert('Failed to load invitees');
+            }
+        }
+
+        async function removeInvitee(eventId, phone) {
+            if (!confirm('Are you sure you want to remove this invitee?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/events/${eventId}/invitees/${phone}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    viewInvitees(eventId); // Refresh the invitees list
+                } else {
+                    const data = await response.json();
+                    alert(data.message || 'Failed to remove invitee');
+                }
+            } catch (error) {
+                console.error('Error removing invitee:', error);
+                alert('Failed to remove invitee');
+            }
+        }
+
+        // Add event listener for closing the invitees modal
+        document.getElementById('closeInviteesModal').addEventListener('click', () => {
+            document.getElementById('viewInviteesModal').style.display = 'none';
+        });
+
+        // Close invitees modal when clicking outside
+        document.getElementById('viewInviteesModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('viewInviteesModal')) {
+                document.getElementById('viewInviteesModal').style.display = 'none';
+            }
         });
     </script>
 </body>

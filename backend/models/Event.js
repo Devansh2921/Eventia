@@ -47,6 +47,11 @@ const eventSchema = new mongoose.Schema({
             type: String,
             required: true,
             match: [/^\d{10}$/, 'Phone number must be 10 digits']
+        },
+        rsvp: {
+            type: String,
+            enum: ['pending', 'yes', 'no'],
+            default: 'pending'
         }
     }],
     createdAt: {
@@ -61,6 +66,8 @@ const eventSchema = new mongoose.Schema({
         features: String,
         location: String
     }
+}, {
+    timestamps: true
 });
 
 const Event = mongoose.model('Event', eventSchema);
